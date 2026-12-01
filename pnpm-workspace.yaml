@@ -18,7 +18,7 @@ overrides:
   source-map-js@<1.2.2: ^1.2.2 # coverage
   postcss-selector-parser@<7.1.7: ^7.1.7 # site build
   fast-uri@<3.1.9: ^3.1.9 # ajv
-  '@bundled-es-modules/glob>glob': ^14.0.2 # style-dictionary (shipped), brings minimatch 11 (TICKET-177)
+  '@bundled-es-modules/glob>glob': ^14.0.6 # style-dictionary (shipped), brings minimatch 11 (TICKET-177)
 
 auditConfig:
   ignoreGhsas:
@@ -26,6 +26,25 @@ auditConfig:
     # loads a PAC proxy file over ftp://, which the Release workflow never configures; get-uri
     # (release-it > proxy-agent) still requires basic-ftp 5. Drop once release-it moves on.
     - GHSA-c475-qrg2-pj4r
+    # basic-ftp: a DoS in the MLSD listing parser and an uncaught exception on a CR/LF password.
+    # The same path as GHSA-c475-qrg2-pj4r above: both are only reached when release-it loads a PAC
+    # proxy file over ftp://, which the Release workflow never configures. The fixes land in 6.2.3
+    # and 6.2.4, and get-uri (release-it > proxy-agent) requires basic-ftp 5, so the override above
+    # cannot reach them. Drop once release-it moves on.
+    - GHSA-r4jh-29pc-gfqr
+    - GHSA-5pm8-86m8-9m6r
+    # astro: the image endpoint in @astrojs/node can read files from a case-variant sibling of the
+    # output directory. The site is a static build — no "output" and no adapter in
+    # site/astro.config.mjs, and @astrojs/node is not a dependency — so the endpoint does not exist.
+    # Fixed in astro 7.4.7, which Dependabot pins away from (TICKET-156).
+    # Drop once the site moves to astro 7.4.7 or later.
+    - GHSA-r3h5-4585-7x3w
+    # astro: XSS via attribute injection in a dynamic tag name. The site's only dynamic tags are
+    # `const Tag = href ? 'a' : 'button'` (ds/Button, ds/Card, ds/IconButton), so a tag name is
+    # always one of two literals, never a value from input; the pages are built from repository
+    # content. Fixed in astro 7.4.5, behind the same TICKET-156 pin.
+    # Drop once the site moves to astro 7.4.5 or later.
+    - GHSA-mh32-jxcr-mh9f
     # deepmerge 4.2–4.3.1 (style-dictionary > @bundled-es-modules/deepmerge): a "__proto__" key in a
     # merged object sets the prototype of the result. No fixed version exists. Style Dictionary merges
     # its config, its hooks and, through its options, DTA's token tree; DTA leaves out every
