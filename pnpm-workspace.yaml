@@ -20,6 +20,7 @@ overrides:
   fast-uri@<3.1.9: ^3.1.9 # ajv
   '@bundled-es-modules/glob>glob': ^14.0.6 # style-dictionary (shipped), brings minimatch 11 (TICKET-177)
   minimatch@>=11.0.6 <11.0.10: ^11.0.10 # GHSA-3924-r96c-gp9w, patch within 11.0.x (style-dictionary, shipped)
+  css-what@<8.1.0: ^8.1.0 # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff; across majors, same API (site build only, TICKET-185)
 
 auditConfig:
   ignoreGhsas:
