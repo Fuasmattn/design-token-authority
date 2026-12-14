@@ -3,7 +3,7 @@
 **Phase:** 13 — Maintenance
 **Priority:** High
 **Effort:** XS
-**Status:** Open (2026-12-14, change ready locally, no pull request yet)
+**Status:** Review (2026-12-14, #95)
 **Spec:** [maintenance](../specs/maintenance.md)
 
 ## Problem

@@ -367,7 +367,7 @@ Spec: [maintenance](../specs/maintenance.md) (approved 2026-10-26). Dependencies
 | [177](./177-glob-minimatch-advisories.md)              | `glob` and `minimatch` advisories                                       | High     | XS     | —          | Review |
 | [178](./178-code-blocks-dark.md)                       | Code blocks dark in both themes                                         | Medium   | S      | —          | Review |
 | [180](./180-attribution-outlines-and-inline-shifts.md) | Attribution misses outlines and text moved by a sibling's margin        | Medium   | S–M    | —          | Open   |
-| [185](./185-css-what-advisories.md)                    | `css-what` advisories                                                   | High     | XS     | —          | Open   |
+| [185](./185-css-what-advisories.md)                    | `css-what` advisories                                                   | High     | XS     | —          | Review |
 
 Order: 156, 157 and 172 first (172 unblocks the `dta diff` check on every pull request); 158 before 159 (the renderer change needs a reliable report); 160–167 one at a time, each merged after a green CI run, 161 after 156 (the Astro tooling it depends on).
 
