@@ -75,6 +75,46 @@ describe('resolver documents', () => {
     expect(model.collections[0].tokens.map((t) => t.name.join('.'))).not.toContain('color.blue')
   })
 
+  it('warns once about extra typography properties of a token in several contexts', () => {
+    const type = (fontSize: number, extra: object) => ({
+      typography: {
+        base: {
+          $type: 'typography',
+          $value: {
+            fontFamily: 'Inter',
+            fontSize: { value: fontSize, unit: 'px' },
+            fontWeight: 400,
+            letterSpacing: { value: 0, unit: 'px' },
+            lineHeight: 1.5,
+            ...extra,
+          },
+        },
+      },
+    })
+    const { diagnostics } = parse({
+      ...THEME,
+      modifiers: {
+        ...THEME.modifiers,
+        size: {
+          contexts: {
+            default: [type(16, { fontStyle: 'normal', textTransform: 'none' })],
+            mobile: [type(14, { fontStyle: 'normal', fontVariantNumeric: 'tabular-nums' })],
+          },
+          default: 'default',
+        },
+      },
+      resolutionOrder: [...THEME.resolutionOrder, { $ref: '#/modifiers/size' }],
+    })
+    expect(
+      diagnostics.filter((d) => d.code === 'extra-property').map((d) => [d.message, d.file]),
+    ).toEqual([
+      [
+        'Token "typography.base" (typography): DTA keeps "fontStyle", "textTransform", "fontVariantNumeric" but no output uses them.',
+        'app.resolver.json#modifiers/size/default',
+      ],
+    ])
+  })
+
   it('merges sources in order (the last wins) and lets aliases and $extends reach across sets', () => {
     const { model, diagnostics } = parseTokenFiles([
       resolver({

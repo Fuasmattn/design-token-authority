@@ -17,6 +17,7 @@ DTA's token files use the W3C [Design Tokens Community Group](https://www.design
 
 - **One file per collection and mode**, in the shape of Figma variables: `Brand.BrandA.json`, `Brand.BrandB.json`.
 - **Every 2025.10 type and reference** is read and checked against its type.
+- **Extra `typography` properties** (`fontStyle`, `textTransform` …) are kept with an `extra-property` warning instead of being an error; no output writes them yet.
 - **Not yet:** `$extends` from one per-mode file into another (it works within a file and in resolver documents).
 
 The full format: [Token files](/reference/token-files/).

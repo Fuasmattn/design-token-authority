@@ -1,0 +1,76 @@
+{
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "body": {
+        "$value": ["Inter", "sans-serif"]
+      }
+    },
+    "size": {
+      "$type": "dimension",
+      "m": {
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        }
+      },
+      "l": {
+        "$value": {
+          "value": 1.5,
+          "unit": "rem"
+        }
+      }
+    }
+  },
+  "text": {
+    "case": {
+      "$type": "string",
+      "upper": {
+        "$value": "uppercase"
+      }
+    }
+  },
+  "typography": {
+    "$type": "typography",
+    "$description": "fontStyle and textTransform are not in DTCG 2025.10; other tools write them.",
+    "body": {
+      "$value": {
+        "fontFamily": "{font.family.body}",
+        "fontSize": "{font.size.m}",
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.5
+      }
+    },
+    "heading": {
+      "$value": {
+        "fontFamily": "{font.family.body}",
+        "fontSize": "{font.size.l}",
+        "fontWeight": "bold",
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.2,
+        "fontStyle": "italic",
+        "textTransform": "uppercase"
+      }
+    },
+    "label": {
+      "$value": {
+        "fontFamily": "{font.family.body}",
+        "fontSize": "{font.size.m}",
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.2,
+        "textTransform": "{text.case.upper}"
+      }
+    }
+  }
+}

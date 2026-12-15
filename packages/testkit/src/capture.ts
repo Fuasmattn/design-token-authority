@@ -37,7 +37,7 @@ export const SCENARIOS: readonly Scenario[] = [
   {
     name: 'diff-tokens',
     args: ['diff', '--tokens-only', '--base', 'tokens-base', '--format', 'markdown'],
-    fixtures: ['brand-ab'],
+    fixtures: ['brand-ab', 'typography-extras'],
   },
   {
     name: 'diff-tokens-resolver',

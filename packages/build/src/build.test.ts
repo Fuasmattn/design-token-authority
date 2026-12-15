@@ -954,6 +954,39 @@ describe('buildOutputs: DTCG 2025.10 values', () => {
     expect(v4).not.toContain('--font-line:')
   })
 
+  it('ignores typography properties beyond the five: the font shorthand stays as it was', async () => {
+    const model = parseTokenFiles([
+      {
+        fileName: 'A.Value.json',
+        content: JSON.stringify({
+          upper: { $type: 'string', $value: 'uppercase' },
+          heading: {
+            $type: 'typography',
+            $value: {
+              fontFamily: 'Inter',
+              fontSize: { value: 24, unit: 'px' },
+              fontWeight: 'bold',
+              letterSpacing: { value: 0, unit: 'px' },
+              lineHeight: 1.2,
+              fontStyle: 'italic',
+              textTransform: '{upper}',
+              fontVariantNumeric: { numeric: 'tabular-nums' },
+            },
+          },
+        }),
+      },
+    ]).model
+    const { files, diagnostics } = await buildOutputs(model, {})
+    expect(diagnostics).toEqual([])
+    for (const file of ['output/css/variables.css', 'output/css/base.css']) {
+      const css = find(files, file) ?? ''
+      expect(css).toContain('--heading: 700 24px/1.2 Inter;')
+      expect(css).not.toMatch(/italic|object Object|text-transform|tabular/)
+    }
+    const v4 = find(files, 'output/tailwind/tailwind.css') ?? ''
+    expect(v4).not.toMatch(/italic|object Object/)
+  })
+
   it('maps the DTCG types to Tailwind theme keys, dimensions by their name', async () => {
     const { files } = await buildOutputs(dtcg(), {})
     const v4 = find(files, 'output/tailwind/tailwind.css') ?? ''
