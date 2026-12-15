@@ -58,6 +58,8 @@ describe('SCENARIOS', () => {
       'analyze',
       'pull-api',
       'diff-tokens',
+      'diff-tokens-resolver',
+      'lint-unnamed-resolver',
       'pull-from-file',
       'push-up-to-date',
       'push-dry-run',

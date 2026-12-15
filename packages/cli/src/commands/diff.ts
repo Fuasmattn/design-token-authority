@@ -6,6 +6,7 @@ import { cssBindings, type BuildOptions } from '@dta/build'
 import {
   formatDiagnostic,
   hasErrors,
+  isResolverDocument,
   parseTokenFiles,
   type TokenFileInput,
   type TokenModel,
@@ -151,11 +152,12 @@ async function diffCommand(context: CommandContext): Promise<number> {
     return 0
   }
 
+  const resolver = context.config?.tokens.resolver
   let headFiles: TokenFileInput[]
   let baseInfo
   try {
-    headFiles = readTokenDir(tokensDir, context.cwd)
-    baseInfo = resolveDiffBase(context.cwd, tokensDir, base)
+    headFiles = readTokenDir(tokensDir, context.cwd, resolver)
+    baseInfo = resolveDiffBase(context.cwd, tokensDir, base, resolver)
   } catch (error) {
     if (error instanceof TokenDirError) return fail(diffProblems.noTokens(error.message))
     if (error instanceof DiffBaseError) return fail(diffProblems.noBase(error.message))
@@ -165,7 +167,7 @@ async function diffCommand(context: CommandContext): Promise<number> {
   const head = parseTokenFiles(headFiles, tokenParseOptions(context.config))
   // The base may predate the resolver document the config names (a migration to one): its files
   // are read without the resolver options then.
-  const baseHasResolver = baseInfo.files.some((f) => f.fileName.endsWith('.resolver.json'))
+  const baseHasResolver = baseInfo.files.some((f) => isResolverDocument(f.fileName, resolver))
   const before = parseTokenFiles(
     baseInfo.files,
     baseHasResolver ? tokenParseOptions(context.config) : {},

@@ -224,7 +224,7 @@ export const configSchema = z.strictObject({
       resolver: name
         .optional()
         .describe(
-          'The DTCG resolver document (`*.resolver.json`) in the tokens folder to read; default: the only one there.',
+          'The DTCG resolver document in the tokens folder to read, whatever its file name (e.g. `resolver.json`); default: the only `*.resolver.json` there.',
         ),
     })
     .prefault({})

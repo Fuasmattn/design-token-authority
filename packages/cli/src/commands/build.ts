@@ -74,7 +74,7 @@ export async function runBuild(context: CommandContext): Promise<number> {
 
   let tokenFiles
   try {
-    tokenFiles = readTokenDir(tokensDir, context.cwd)
+    tokenFiles = readTokenDir(tokensDir, context.cwd, config?.tokens.resolver)
   } catch (error) {
     if (error instanceof TokenDirError) {
       ui.log.error(error.message)

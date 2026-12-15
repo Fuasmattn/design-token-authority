@@ -177,6 +177,40 @@ describe('dta diff with git', () => {
     expect(stdout).toContain('`Blue`')
   })
 
+  it('reads a base whose resolver document has the name tokens.resolver gives it', async () => {
+    // A resolver document named `resolver.json` (as in Terrazzo projects), with its set in a folder.
+    const writeResolver = (blue: string) => {
+      fs.rmSync(path.join(dir, 'tokens'), { recursive: true, force: true })
+      fs.mkdirSync(path.join(dir, 'tokens', 'sets'), { recursive: true })
+      fs.writeFileSync(
+        path.join(dir, 'tokens', 'resolver.json'),
+        JSON.stringify({
+          version: '2025.10',
+          sets: { base: { sources: [{ $ref: 'sets/base.json' }] } },
+          resolutionOrder: [{ $ref: '#/sets/base' }],
+        }),
+      )
+      fs.writeFileSync(
+        path.join(dir, 'tokens', 'sets', 'base.json'),
+        JSON.stringify({ Blue: color(blue) }),
+      )
+    }
+    fs.writeFileSync(
+      path.join(dir, 'dta.config.json'),
+      JSON.stringify({ tokens: { dir: 'tokens', resolver: 'resolver.json' } }),
+    )
+    writeResolver('#0000aa')
+    git('add', '-A')
+    git('commit', '-q', '-m', 'resolver')
+    const sha = git('rev-parse', 'HEAD')
+    writeResolver('#0000bb')
+    const { exitCode, stdout, stderr } = await diff(['--base', sha, '--format', 'markdown'])
+    expect(stderr).toBe('')
+    expect(exitCode).toBe(0)
+    expect(stdout).toContain('**1 changed')
+    expect(stdout).toContain('| `Blue` | base · Value | `#0000aa` | `#0000bb` |')
+  })
+
   it('reads the base at a ref without touching the working tree, and includes uncommitted edits', async () => {
     writeTokens('#000099')
     const { exitCode, stdout } = await diff(['--base', 'main', '--format', 'json'])

@@ -29,7 +29,7 @@ export async function runGraph(context: CommandContext): Promise<number> {
 
   let files
   try {
-    files = readTokenDir(tokensDir, context.cwd)
+    files = readTokenDir(tokensDir, context.cwd, context.config?.tokens.resolver)
   } catch (error) {
     if (error instanceof TokenDirError) {
       ui.log.error(error.message)

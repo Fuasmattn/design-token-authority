@@ -42,7 +42,7 @@ export async function runClean(context: CommandContext): Promise<number> {
   const tokensPath = path.resolve(root, tokensDir)
   if (fs.existsSync(tokensPath) && fs.statSync(tokensPath).isDirectory()) {
     // The files dta reads: per-mode and .tokens files, resolver documents and their folders.
-    const files = listTokenFiles(tokensPath)
+    const files = listTokenFiles(tokensPath, config?.tokens.resolver)
     for (const name of files) {
       fs.rmSync(path.join(tokensPath, name))
       removed.push(`${tokensDir}/${name}`)

@@ -36,7 +36,7 @@ export async function runPush(context: CommandContext): Promise<number> {
 
   let files
   try {
-    files = readTokenDir(tokensDir, context.cwd)
+    files = readTokenDir(tokensDir, context.cwd, config?.tokens.resolver)
   } catch (error) {
     if (!(error instanceof TokenDirError)) throw error
     ui.log.error(`Tokens directory not found: ${pc.dim(tokensDir)}`)

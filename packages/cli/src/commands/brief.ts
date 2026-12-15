@@ -40,7 +40,7 @@ export async function runBrief(context: CommandContext): Promise<number> {
   }
   let files
   try {
-    files = readTokenDir(config?.tokens.dir ?? 'tokens', context.cwd)
+    files = readTokenDir(config?.tokens.dir ?? 'tokens', context.cwd, config?.tokens.resolver)
   } catch (error) {
     if (!(error instanceof TokenDirError)) throw error
     context.stderr(`${error.message}\n`)

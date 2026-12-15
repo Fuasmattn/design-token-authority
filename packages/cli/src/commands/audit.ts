@@ -31,7 +31,7 @@ export async function runAudit(context: CommandContext): Promise<number> {
 
   let tokenFiles
   try {
-    tokenFiles = readTokenDir(config?.tokens.dir ?? 'tokens', context.cwd)
+    tokenFiles = readTokenDir(config?.tokens.dir ?? 'tokens', context.cwd, config?.tokens.resolver)
   } catch (error) {
     if (error instanceof TokenDirError) {
       context.stderr(`${error.message}\n`)
