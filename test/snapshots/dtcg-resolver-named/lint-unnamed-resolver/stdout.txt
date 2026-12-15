@@ -1,0 +1,8 @@
+T   ✔  dta lint 
+|
+o  Linting complete.
+|
+x  error [invalid-file-name] "resolver.json" must be named {Collection}.{Mode}.json, or {Collection}.tokens(.json) for a collection with one mode. "resolver.json" looks like a DTCG resolver document; name it in tokens.resolver or rename it to *.resolver.json. (resolver.json)
+|
+—  Lint failed.
+

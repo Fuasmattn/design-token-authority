@@ -49,7 +49,7 @@ A `typography` value may have properties beyond the five of DTCG 2025.10 (`fontF
 
 ### Resolver documents
 
-A DTCG [resolver document](https://www.designtokens.org/tr/2025.10/resolver/) (`*.resolver.json`) in the tokens folder describes the set instead of the file names: **sets** of files, **modifiers** with **contexts** (light and dark, brand A and B) and the order they apply in. `tokens.resolver` picks one when there are several.
+A DTCG [resolver document](https://www.designtokens.org/tr/2025.10/resolver/) (`*.resolver.json`) in the tokens folder describes the set instead of the file names: **sets** of files, **modifiers** with **contexts** (light and dark, brand A and B) and the order they apply in. `tokens.resolver` picks one when there are several, and names a document with another file name (`resolver.json`, as in many Terrazzo projects); without it, only `*.resolver.json` is found.
 
 ```json title="tokens/app.resolver.json"
 {

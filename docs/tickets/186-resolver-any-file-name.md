@@ -3,7 +3,7 @@
 **Phase:** 12 — DTCG 2025.10
 **Priority:** Medium
 **Effort:** S
-**Status:** Open
+**Status:** Review
 **Spec:** [dtcg-2025-10](../specs/dtcg-2025-10.md) (decision 12)
 
 ## Problem
@@ -32,12 +32,18 @@ The suffix check is repeated in five places:
 
 ## Acceptance criteria
 
-- [ ] A fixture with `tokens/resolver.json` and `tokens.resolver` set: `lint`, `build` and `dta diff --tokens-only` give the same result as the `dtcg-resolver` fixture with its document renamed, recorded by name
-- [ ] The same fixture without `tokens.resolver` fails with the hint above
-- [ ] `dta diff` reads a base whose resolver document has a non-standard name (named in the config)
-- [ ] Existing snapshots unchanged
-- [ ] All gates pass, and the GitHub run is green
+- [x] A fixture with `tokens/resolver.json` and `tokens.resolver` set: `lint`, `build` and `dta diff --tokens-only` give the same result as the `dtcg-resolver` fixture with its document renamed, recorded by name
+- [x] The same fixture without `tokens.resolver` fails with the hint above
+- [x] `dta diff` reads a base whose resolver document has a non-standard name (named in the config)
+- [x] Existing snapshots unchanged
+- [ ] All gates pass (locally: yes), and the GitHub run is green
 
 ## Notes
 
 Found while running DTA against Terrazzo's resolver fixtures (`terrazzoapp/terrazzo`, `packages/parser/test/fixtures/complex-resolver`, `packages/plugin-css/test/fixtures/permutations-include`) on 2026-12-15. Build our own fixture; don't copy theirs.
+
+## Done
+
+- `isResolverDocument(fileName, resolver?)` in `@dta/core` (`parse.ts`) decides it everywhere: `*.resolver.json`, or the file `tokens.resolver` names. `parseTokenFiles`, `listTokenFiles` / `readTokenDir` (every command passes `tokens.resolver`), the `dta diff` base (directory and git) and `baseHasResolver` use it.
+- Auto-discovery is unchanged. An `invalid-file-name` error on a file with top-level `version` and `resolutionOrder` gets the hint.
+- Fixture `dtcg-resolver-named` (`tokens/resolver.json`, named in the config; `dta.unnamed.config.ts` without it). Its snapshots equal `dtcg-resolver`'s except the file name `clean` lists. New scenarios: `diff-tokens-resolver` (both fixtures, base `tokens-base/`) and `lint-unnamed-resolver`. A unit test in `diff.test.ts` covers a git base.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { analyzeGraph } from './graph.js'
-import { parseTokenFiles, type ParseOptions } from './parse.js'
+import { isResolverDocument, parseTokenFiles, type ParseOptions } from './parse.js'
 import { resolve } from './resolve.js'
 import type { TokenModel } from './types.js'
 
@@ -351,5 +351,44 @@ describe('resolver documents', () => {
     ])
     expect(diagnostics).toEqual([])
     expect(value(model, 'color.blue')).toBe('#0000ff')
+  })
+})
+
+describe('a resolver document with any file name (TICKET-186)', () => {
+  const doc = (fileName: string) => json(fileName, { version: '2025.10', ...THEME })
+
+  it('reads the file tokens.resolver names as the resolver document, whatever its name', () => {
+    const named = parseTokenFiles([doc('resolver.json'), ...FILES], { resolver: 'resolver.json' })
+    expect(named.diagnostics).toEqual([])
+    // The same model as with the standard name; only the sources name the document.
+    const standard = parseTokenFiles([doc('app.resolver.json'), ...FILES]).model
+    expect(JSON.stringify(named.model)).toBe(
+      JSON.stringify(standard).replaceAll('app.resolver.json', 'resolver.json'),
+    )
+  })
+
+  it('finds only *.resolver.json without tokens.resolver, and says what the file looks like', () => {
+    const { diagnostics } = parseTokenFiles([doc('resolver.json'), ...FILES])
+    const own = diagnostics.find((d) => d.file === 'resolver.json')
+    expect(own?.code).toBe('invalid-file-name')
+    expect(own?.message).toContain(
+      '"resolver.json" looks like a DTCG resolver document; name it in tokens.resolver or rename it to *.resolver.json.',
+    )
+    const others = diagnostics.filter((d) => d.file !== 'resolver.json')
+    expect(others.map((d) => d.code)).toEqual([
+      'invalid-file-name',
+      'invalid-file-name',
+      'invalid-file-name',
+    ])
+    expect(others.some((d) => d.message.includes('resolver document'))).toBe(false)
+  })
+
+  it('decides in one place whether a file is the resolver document', () => {
+    expect(isResolverDocument('app.resolver.json')).toBe(true)
+    expect(isResolverDocument('r/app.resolver.json')).toBe(true)
+    expect(isResolverDocument('resolver.json')).toBe(false)
+    expect(isResolverDocument('resolver.json', 'resolver.json')).toBe(true)
+    expect(isResolverDocument('r/resolver.json', 'r/resolver.json')).toBe(true)
+    expect(isResolverDocument('Brand.A.json', 'resolver.json')).toBe(false)
   })
 })

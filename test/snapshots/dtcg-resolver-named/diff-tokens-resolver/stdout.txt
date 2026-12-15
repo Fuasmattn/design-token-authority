@@ -1,0 +1,16 @@
+## dta diff: token changes
+
+Base: `tokens-base` · **2 changed · 1 affected**
+
+### Changed (2)
+
+| Token | Collection · mode | Before | After |
+| --- | --- | --- | --- |
+| `size.radius` | core · Value | `4px` | `6px` |
+| `surface.muted` | theme · dark | `#374151` | `#1f2937` |
+
+### Affected through aliases (1)
+
+| Token | Collection · mode | Before | After | Because of |
+| --- | --- | --- | --- | --- |
+| `button.radius` | components · Value | `4px` | `6px` | `size.radius` |

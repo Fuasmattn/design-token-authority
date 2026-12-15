@@ -34,7 +34,11 @@ class UsageError extends Error {}
 function loadModel(context: CommandContext): TokenModel | number {
   let files
   try {
-    files = readTokenDir(context.config?.tokens.dir ?? 'tokens', context.cwd)
+    files = readTokenDir(
+      context.config?.tokens.dir ?? 'tokens',
+      context.cwd,
+      context.config?.tokens.resolver,
+    )
   } catch (error) {
     if (error instanceof TokenDirError) {
       context.stderr(`${error.message}\n`)

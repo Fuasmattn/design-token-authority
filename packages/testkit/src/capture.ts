@@ -40,6 +40,16 @@ export const SCENARIOS: readonly Scenario[] = [
     fixtures: ['brand-ab', 'typography-extras'],
   },
   {
+    name: 'diff-tokens-resolver',
+    args: ['diff', '--tokens-only', '--base', 'tokens-base', '--format', 'markdown'],
+    fixtures: ['dtcg-resolver', 'dtcg-resolver-named'],
+  },
+  {
+    name: 'lint-unnamed-resolver',
+    args: ['lint', '--config', 'dta.unnamed.config.ts'],
+    fixtures: ['dtcg-resolver-named'],
+  },
+  {
     name: 'pull-from-file',
     args: ['pull', '--from-file', 'tokens/Primitives.Value.json', '--output', 'pulled'],
     fixtures: ['brand-ab'],

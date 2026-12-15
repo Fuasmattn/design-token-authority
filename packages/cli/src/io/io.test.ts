@@ -55,6 +55,18 @@ describe('readTokenDir', () => {
     ])
   })
 
+  it('reads the folders below for a resolver document tokens.resolver names, whatever its name', () => {
+    const tokens = path.join(dir, 'tokens')
+    fs.mkdirSync(path.join(tokens, 'sets'), { recursive: true })
+    fs.writeFileSync(path.join(tokens, 'resolver.json'), '{}')
+    fs.writeFileSync(path.join(tokens, 'sets', 'core.json'), '{}')
+    expect(readTokenDir('tokens', dir).map((f) => f.fileName)).toEqual(['resolver.json'])
+    expect(readTokenDir('tokens', dir, 'resolver.json').map((f) => f.fileName)).toEqual([
+      'resolver.json',
+      'sets/core.json',
+    ])
+  })
+
   it('names the directory and the fix when it is missing', () => {
     expect(() => readTokenDir('tokens', dir)).toThrow(TokenDirError)
     expect(() => readTokenDir('tokens', dir)).toThrow(/"tokens" not found[\s\S]*dta pull/)

@@ -15,7 +15,7 @@ export async function runContext(context: CommandContext): Promise<number> {
   const config = context.config
   let files
   try {
-    files = readTokenDir(config?.tokens.dir ?? 'tokens', context.cwd)
+    files = readTokenDir(config?.tokens.dir ?? 'tokens', context.cwd, config?.tokens.resolver)
   } catch (error) {
     if (error instanceof TokenDirError) {
       context.stderr(`${error.message}\n`)

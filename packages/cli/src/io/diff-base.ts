@@ -1,4 +1,4 @@
-import { isTokenFileName } from '@dta/core'
+import { isResolverDocument, isTokenFileName } from '@dta/core'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -54,7 +54,12 @@ export function defaultBranch(cwd: string): string | null {
  * Reads the token files of `tokensDir` (relative to `cwd`) as they are at a commit, without
  * checking anything out. A missing directory at that commit means "no tokens yet".
  */
-function readTokensAtCommit(cwd: string, sha: string, tokensDir: string): TokenFileInput[] {
+function readTokensAtCommit(
+  cwd: string,
+  sha: string,
+  tokensDir: string,
+  resolver: string | undefined,
+): TokenFileInput[] {
   const prefix = (git(cwd, ['rev-parse', '--show-prefix']) ?? '').trim()
   const dir = path.posix.normalize(path.posix.join(prefix, tokensDir.split(path.sep).join('/')))
   const list = () =>
@@ -65,12 +70,11 @@ function readTokensAtCommit(cwd: string, sha: string, tokensDir: string): TokenF
   // As readTokenDir: with a resolver document (at any depth), the files in folders below are
   // read too.
   const all = list()
-  const nested = all.some((name) => name.endsWith('.resolver.json'))
+  const nested = all.some((name) => isResolverDocument(name, resolver))
   return (nested ? all : all.filter((name) => !name.includes('/')))
-    .filter((name) => {
-      const base = name.split('/').pop() ?? ''
-      return isTokenFileName(base) || base.endsWith('.resolver.json')
-    })
+    .filter(
+      (name) => isTokenFileName(name.split('/').pop() ?? '') || isResolverDocument(name, resolver),
+    )
     .sort()
     .map((fileName) => {
       const content = git(cwd, ['show', `${sha}:${dir}/${fileName}`])
@@ -82,13 +86,19 @@ function readTokensAtCommit(cwd: string, sha: string, tokensDir: string): TokenF
 
 /**
  * Finds the base token files for `dta diff`: a directory of token files, a git ref, or (when
- * nothing is given) the merge base of `HEAD` and the default branch.
+ * nothing is given) the merge base of `HEAD` and the default branch. `resolver` is the resolver
+ * document `tokens.resolver` names.
  */
-export function resolveDiffBase(cwd: string, tokensDir: string, base?: string): DiffBase {
+export function resolveDiffBase(
+  cwd: string,
+  tokensDir: string,
+  base?: string,
+  resolver?: string,
+): DiffBase {
   if (base !== undefined) {
     const asDir = path.resolve(cwd, base)
     if (fs.existsSync(asDir) && fs.statSync(asDir).isDirectory()) {
-      return { files: readTokenDir(base, cwd), label: base }
+      return { files: readTokenDir(base, cwd, resolver), label: base }
     }
   }
 
@@ -104,7 +114,7 @@ export function resolveDiffBase(cwd: string, tokensDir: string, base?: string): 
     const sha = git(cwd, ['rev-parse', '--verify', '--quiet', `${base}^{commit}`])?.trim()
     if (!sha) throw new DiffBaseError(`"${base}" is neither a directory nor a git ref.`)
     return {
-      files: readTokensAtCommit(cwd, sha, tokensDir),
+      files: readTokensAtCommit(cwd, sha, tokensDir, resolver),
       label: `${base} (${shortSha(sha)})`,
       sha,
     }
@@ -119,7 +129,7 @@ export function resolveDiffBase(cwd: string, tokensDir: string, base?: string): 
   const sha = git(cwd, ['merge-base', 'HEAD', branch])?.trim()
   if (!sha) throw new DiffBaseError(`HEAD has no merge base with ${branch}. Pass --base <ref|dir>.`)
   return {
-    files: readTokensAtCommit(cwd, sha, tokensDir),
+    files: readTokensAtCommit(cwd, sha, tokensDir, resolver),
     label: `merge base with ${branch} (${shortSha(sha)})`,
     sha,
   }

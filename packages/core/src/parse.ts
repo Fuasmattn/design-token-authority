@@ -34,8 +34,51 @@ export function tokenFileParts(fileName: string): { collection: string; mode: st
 
 /** Whether a file in a tokens directory holds tokens (not a resolver document or other JSON). */
 export function isTokenFileName(fileName: string): boolean {
-  if (fileName.endsWith('.resolver.json')) return false
+  if (isResolverDocument(fileName)) return false
   return TOKENS_FILE.test(fileName) || fileName.endsWith('.json')
+}
+
+/**
+ * Whether a file of a tokens directory (its path relative to it) is a DTCG resolver document: a
+ * `*.resolver.json` file, or the file `tokens.resolver` names (`resolver`), whatever its name.
+ * The one place that decides it, so the CLI, the `dta diff` base and the parser agree.
+ */
+export function isResolverDocument(fileName: string, resolver?: string): boolean {
+  return fileName.endsWith('.resolver.json') || namesFile(resolver, fileName)
+}
+
+/** Whether `tokens.resolver` names a file: its path, or its path in a folder below. */
+function namesFile(resolver: string | undefined, fileName: string): boolean {
+  return resolver !== undefined && (fileName === resolver || fileName.endsWith(`/${resolver}`))
+}
+
+/** Whether a file's content looks like a resolver document: `version` and `resolutionOrder`. */
+function looksLikeResolver(content: string): boolean {
+  try {
+    const tree: unknown = JSON.parse(content)
+    return isObject(tree) && 'version' in tree && 'resolutionOrder' in tree
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Adds a hint to the `invalid-file-name` error of a file that is a resolver document under
+ * another name: auto-discovery finds only `*.resolver.json`.
+ */
+function withResolverHint(result: ParseResult, files: TokenFileInput[]): ParseResult {
+  const content = new Map(files.map((f) => [f.fileName, f.content]))
+  return {
+    ...result,
+    diagnostics: result.diagnostics.map((d) =>
+      d.code === 'invalid-file-name' && d.file && looksLikeResolver(content.get(d.file) ?? '')
+        ? {
+            ...d,
+            message: `${d.message} "${d.file}" looks like a DTCG resolver document; name it in tokens.resolver or rename it to *.resolver.json.`,
+          }
+        : d,
+    ),
+  }
 }
 
 /** Detect how a file was formatted so serialize can write it back the same way. */
@@ -45,7 +88,10 @@ function detectFormat(content: string): Pick<FileSource, 'indent' | 'trailingNew
 }
 
 export interface ParseOptions {
-  /** The resolver document to use, by file name; default: the only `*.resolver.json`. */
+  /**
+   * The resolver document to use, by file name, whatever its name; default: the only
+   * `*.resolver.json`.
+   */
   resolver?: string
   /** The context to read for each modifier of a resolver document by default. */
   modifiers?: Record<string, string>
@@ -57,11 +103,9 @@ export interface ParseOptions {
  * names. Never throws on bad input: problems come back as diagnostics.
  */
 export function parseTokenFiles(files: TokenFileInput[], options: ParseOptions = {}): ParseResult {
-  const resolvers = files.filter((f) => f.fileName.endsWith('.resolver.json'))
+  const resolvers = files.filter((f) => isResolverDocument(f.fileName, options.resolver))
   const chosen = options.resolver
-    ? (resolvers.find(
-        (f) => f.fileName === options.resolver || f.fileName.endsWith(`/${options.resolver}`),
-      ) ?? null)
+    ? (resolvers.find((f) => namesFile(options.resolver, f.fileName)) ?? null)
     : resolvers.length === 1
       ? resolvers[0]
       : null
@@ -91,7 +135,7 @@ export function parseTokenFiles(files: TokenFileInput[], options: ParseOptions =
     }
   }
   if (!chosen) {
-    return parseInputs(files)
+    return withResolverHint(parseInputs(files), files)
   }
   const read = readResolver(chosen, files, options.modifiers ?? {})
   const result = parseInputs(read.inputs)
