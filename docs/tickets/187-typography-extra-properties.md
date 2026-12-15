@@ -43,4 +43,6 @@ The check is `compositeProblem` in `packages/core/src/values.ts`, which rejects 
 
 Built: `extraProperties` in `@dta/core` (`values.ts`) names the extras; `valueProblem` accepts them for `typography` only, `parseTokenFiles` warns once per token (`extra-property`), naming the extra properties of all its modes or resolver contexts, `formatValue` lists them after the shorthand. `@dta/build` drops them before Style Dictionary, whose `typography/css/shorthand` would otherwise put `fontStyle` into the `font` shorthand. Fixture `test/fixtures/typography-extras/` (scenarios `build`, `lint`, `diff-tokens` and the defaults).
 
+**Budget:** the playground's analysis chunk grew to 50,058 bytes gzip, over its 50 KB budget; the budget in `site/playground.e2e.test.ts` is now 55 KB (measured, rounded up to the next 5 KB as before; approved by the maintainer 2026-12-15).
+
 Found while running DTA against Terrazzo's resolver fixtures (`terrazzoapp/terrazzo`, `packages/plugin-css/test/fixtures/option-utility`) on 2026-12-15. Build our own fixture; don't copy theirs.
