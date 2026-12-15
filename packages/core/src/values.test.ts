@@ -121,17 +121,23 @@ const INVALID: [TokenType, unknown, string][] = [
   ],
   ['shadow', [], 'must not be an empty list'],
   ['gradient', [{ color: '#000', position: '50%' }], 'stop 1: position must be a number'],
+  // Only typography keeps extra properties (with a warning); the other composites stay strict.
+  [
+    'border',
+    { color: '#000', width: dim(1), style: 'solid', radius: dim(2) },
+    'has an unknown property "radius"',
+  ],
   [
     'typography',
     {
       fontFamily: 'x',
       fontSize: dim(1),
-      fontWeight: 400,
+      fontWeight: 'heavyish',
       letterSpacing: dim(0),
       lineHeight: 1,
-      size: 1,
+      textTransform: 'uppercase',
     },
-    'has an unknown property "size"',
+    'fontWeight must be a number from 1 to 1000',
   ],
   [
     'color',
@@ -214,6 +220,40 @@ describe('formatValue', () => {
   ]
   it.each(cases)('formats %j as %s', (value, text) => {
     expect(formatValue(value as TokenValue)).toBe(text)
+  })
+})
+
+describe('typography: properties beyond the five of the Format', () => {
+  const text = {
+    fontFamily: 'Roboto',
+    fontSize: dim(16),
+    fontWeight: 700,
+    letterSpacing: dim(0),
+    lineHeight: 1.5,
+  }
+
+  it('accepts extra properties of any shape, aliases included', () => {
+    expect(
+      valueProblem('typography', {
+        ...text,
+        fontStyle: 'italic',
+        textTransform: '{text.case.upper}',
+        fontVariantNumeric: ['tabular-nums'],
+      }),
+    ).toBeNull()
+  })
+
+  it('formats them after the shorthand, so a change shows', () => {
+    expect(
+      formatValue({ ...text, fontStyle: 'italic', textTransform: 'uppercase' } as TokenValue),
+    ).toBe('700 16px/1.5 Roboto, letter-spacing 0px, fontStyle italic, textTransform uppercase')
+  })
+
+  it('compares them: a changed extra property is a changed value', () => {
+    const upper = { ...text, textTransform: 'uppercase' } as TokenValue
+    expect(sameValue(upper, { textTransform: 'uppercase', ...text } as TokenValue)).toBe(true)
+    expect(sameValue(upper, { ...text, textTransform: 'lowercase' } as TokenValue)).toBe(false)
+    expect(sameValue(upper, text as TokenValue)).toBe(false)
   })
 })
 

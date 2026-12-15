@@ -1,0 +1,12 @@
+T   ✔  dta lint 
+|
+o  Linting complete.
+|
+!  warning [extra-property] Token "typography.heading" (typography): DTA keeps "fontStyle", "textTransform" but no output uses them. (Base.Value.json)
+|
+!  warning [extra-property] Token "typography.label" (typography): DTA keeps "textTransform" but no output uses them. (Base.Value.json)
+|
+*  No lint violations found.
+|
+—  All clean!
+

@@ -1,5 +1,5 @@
 import { parseTokenJson, reservedKeyMessage } from './json.js'
-import { isTokenType, partType } from './values.js'
+import { extraProperties, isTokenType, partType } from './values.js'
 import { referenceOf } from './references.js'
 import { AXIS_SEPARATOR } from './modes.js'
 import { readResolver } from './resolver.js'
@@ -253,6 +253,7 @@ function parseInputs(files: ParseInput[]): ParseResult {
   }
 
   settleAliasTypes([...collections.values()], diagnostics, groupTypes)
+  diagnostics.push(...extraPropertyWarnings([...collections.values()]))
 
   for (const collection of collections.values()) {
     for (const token of collection.tokens) {
@@ -274,6 +275,35 @@ function parseInputs(files: ParseInput[]): ParseResult {
   }
 
   return { model: { collections: [...collections.values()] }, diagnostics }
+}
+
+/**
+ * One `extra-property` warning per token (by name, across collections and modes, as a resolver
+ * document reads a token once per context), naming the extra properties of all its values. The
+ * file is the first mode's that has one.
+ */
+function extraPropertyWarnings(collections: Collection[]): Diagnostic[] {
+  const found = new Map<string, { token: Token; keys: Set<string>; file: string }>()
+  for (const collection of collections) {
+    for (const token of collection.tokens) {
+      for (const mode of collection.modes) {
+        const extra = extraProperties(token.type, token.values[mode])
+        if (extra.length === 0) continue
+        const key = nameKey(token.name)
+        const seen = found.get(key)
+        if (seen) for (const name of extra) seen.keys.add(name)
+        else
+          found.set(key, { token, keys: new Set(extra), file: collection.sources[mode].fileName })
+      }
+    }
+  }
+  return [...found.values()].map(({ token, keys, file }) => ({
+    severity: 'warning',
+    code: 'extra-property',
+    message: `Token "${token.name.join('.')}" (${token.type}): DTA keeps ${[...keys].map((k) => `"${k}"`).join(', ')} but no output uses them.`,
+    file,
+    path: token.name,
+  }))
 }
 
 /** The type an alias without `$type` (on itself or a group) has until its target is known. */

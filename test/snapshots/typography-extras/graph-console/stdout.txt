@@ -1,0 +1,32 @@
+T   ⮕  dta graph 
+|
+o  Graph built
+|
+|  Tokens: 7 | Aliases: 0 (0%) | Max depth: 0 | Issues: 0
+
+Token Dependency Graph
+──────────────────────────────────────────────────
+
+  Total tokens:       7
+  Alias tokens:       0  (0%)
+  Max chain depth:    0
+  Circular refs:      0
+  Dangling aliases:   0
+  Orphaned tokens:    3  ℹ
+
+  Tokens by file:
+    Base.Value: 7
+
+  Tokens by type:
+    fontFamily: 1
+    dimension: 2
+    string: 1
+    typography: 3
+
+ℹ Orphaned tokens (3 raw values never referenced by any alias):
+  Base.Value/typography/body
+  Base.Value/typography/heading
+  Base.Value/typography/label
+|
+—  Done!
+

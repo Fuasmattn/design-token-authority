@@ -1,0 +1,35 @@
+T   ⚒  dta build 
+|
+!  warning [extra-property] Token "typography.heading" (typography): DTA keeps "fontStyle", "textTransform" but no output uses them. (Base.Value.json)
+|
+!  warning [extra-property] Token "typography.label" (typography): DTA keeps "textTransform" but no output uses them. (Base.Value.json)
+|
+!  warning [native-unsupported-type] ios-swift: 3 typography tokens are not written (composite types are not in the native outputs yet).
+|
+!  warning [native-unsupported-type] android-xml: 3 typography tokens are not written (composite types are not in the native outputs yet).
+|
+!  warning [native-unsupported-type] android-compose: 3 typography tokens are not written (composite types are not in the native outputs yet).
+|
+!  warning [native-xml-kinds] android-xml: 2 tokens are not a colour or a dimension (numbers, strings, booleans, durations) and are not written; android-compose and ios-swift have them.
+|
+o  Base layer complete
+|
+o  Shared outputs complete
+|
+o  Native outputs complete
+|
+o  Generated files ------------------------+
+|                                          |
+|  output/css/base.css                     |
+|  output/css/variables.css                |
+|  output/js/colorpalette.js               |
+|  output/tailwind/tailwind.tokens.ts      |
+|  output/tailwind/tailwind.css            |
+|  output/android/compose/DesignTokens.kt  |
+|  output/android/main/values/dimens.xml   |
+|  output/ios/DesignTokens.swift           |
+|                                          |
++------------------------------------------+
+|
+—  Build complete!
+

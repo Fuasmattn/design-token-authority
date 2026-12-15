@@ -1,6 +1,7 @@
 import {
   aliasProblems,
   analyzeGraph,
+  extraProperties,
   FONT_WEIGHT_KEYWORDS,
   formatColor,
   modeOf,
@@ -141,12 +142,13 @@ function prepareValue(
   collection: Collection,
   mode: string,
   token: Token,
-  value: TokenValue,
+  written: TokenValue,
 ): TokenValue {
+  const value = withoutExtras(token, written)
   const references = referencesIn(value)
   if (references.some((reference) => reference.part.length > 0)) {
     const resolved = resolve(model, token.name, { [collection.name]: mode })
-    if (resolved.ok) return cssColors(resolved.value) as TokenValue
+    if (resolved.ok) return cssColors(withoutExtras(token, resolved.value)) as TokenValue
   }
   const asAlias = (node: unknown): unknown => {
     const reference = referenceOf(node)
@@ -158,6 +160,18 @@ function prepareValue(
     return node
   }
   return cssShapes(token, cssColors(references.length > 0 ? asAlias(value) : value))
+}
+
+/**
+ * The value without the properties its type does not name (a typography's `fontStyle`): DTA keeps
+ * them with an `extra-property` warning, but no output writes them yet.
+ */
+function withoutExtras(token: Token, value: TokenValue): TokenValue {
+  const extra = extraProperties(token.type, value)
+  if (extra.length === 0 || !isObject(value)) return value
+  return Object.fromEntries(
+    Object.entries(value).filter(([key]) => !extra.includes(key)),
+  ) as unknown as TokenValue
 }
 
 /** Parts CSS writes differently: weight keywords as numbers, gradients as colour-stop lists. */

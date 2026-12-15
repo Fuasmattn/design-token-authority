@@ -1,0 +1,32 @@
+T   ⮕  dta graph 
+|
+o  Graph built
+digraph TokenDependencies {
+  rankdir=LR;
+  node [shape=box, fontname="Helvetica", fontsize=10];
+  edge [color="#666666"];
+
+  subgraph "cluster_Base_Value" {
+    label="Base.Value";
+    style=filled;
+    color="#e3f2fd";
+    "Base.Value/font/family/body" [label="font/family/body"];
+    "Base.Value/font/size/m" [label="font/size/m"];
+    "Base.Value/font/size/l" [label="font/size/l"];
+    "Base.Value/text/case/upper" [label="text/case/upper"];
+    "Base.Value/typography/body" [label="typography/body"];
+    "Base.Value/typography/heading" [label="typography/heading"];
+    "Base.Value/typography/label" [label="typography/label"];
+  }
+
+  "Base.Value/typography/body" -> "Base.Value/font/family/body";
+  "Base.Value/typography/body" -> "Base.Value/font/size/m";
+  "Base.Value/typography/heading" -> "Base.Value/font/family/body";
+  "Base.Value/typography/heading" -> "Base.Value/font/size/l";
+  "Base.Value/typography/label" -> "Base.Value/font/family/body";
+  "Base.Value/typography/label" -> "Base.Value/font/size/m";
+  "Base.Value/typography/label" -> "Base.Value/text/case/upper";
+}
+|
+—  Done!
+

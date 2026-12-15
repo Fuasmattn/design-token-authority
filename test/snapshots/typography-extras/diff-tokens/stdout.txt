@@ -1,0 +1,9 @@
+## dta diff: token changes
+
+Base: `tokens-base` · **1 changed**
+
+### Changed (1)
+
+| Token | Collection · mode | Before | After |
+| --- | --- | --- | --- |
+| `typography.heading` | Base · Value | `bold {font.size.l}/1.2 {font.family.body}, letter-spacing 0px, fontStyle italic, textTransform none` | `bold {font.size.l}/1.2 {font.family.body}, letter-spacing 0px, fontStyle italic, textTransform uppercase` |
