@@ -1,9 +1,13 @@
 version: 2
 updates:
+  # No version-update pull requests (limit 0). Security fixes come from the "Dependabot rules"
+  # auto-triage rule in the repository settings (high and critical alerts only); the CI audit job
+  # still fails on every new advisory.
   - package-ecosystem: 'npm'
     directory: '/'
     schedule:
       interval: 'weekly'
+    open-pull-requests-limit: 0
     ignore:
       # DTA runs on Node.js 24 (.nvmrc, engines): its types follow that major, not the newest Node.
       - dependency-name: '@types/node'
@@ -20,3 +24,4 @@ updates:
     directory: '/'
     schedule:
       interval: 'weekly'
+    open-pull-requests-limit: 0
