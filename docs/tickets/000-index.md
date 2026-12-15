@@ -337,7 +337,7 @@ Spec: [dtcg-2025-10](../specs/dtcg-2025-10.md) (approved 2026-10-21). A valid DT
 | [137](./137-dtcg-modifier-axes.md)          | Several modifiers at once (axes)                                  | High     | L      | 134, 136   | Done   |
 | [138](./138-dtcg-figma-push.md)             | Figma push for the new types                                      | Medium   | M      | 134        | Done   |
 | [186](./186-resolver-any-file-name.md)      | Read a resolver document the config names, whatever its file name | Medium   | S      | —          | Open   |
-| [187](./187-typography-extra-properties.md) | Keep extra typography properties with a warning                   | Medium   | S      | —          | Open   |
+| [187](./187-typography-extra-properties.md) | Keep extra typography properties with a warning                   | Medium   | S      | —          | Review |
 
 Order: 132 → 133 → 134 → 137; 135 after 132; 136 after 133 and 135; 138 after 134. 186 and 187 (found running DTA on Terrazzo projects, 2026-12-15) are independent.
 

@@ -514,3 +514,102 @@ describe('references inside values have the type of their part', () => {
     expect([types.green, types.four]).toEqual(['number', 'number'])
   })
 })
+
+describe('typography: extra properties (warned, kept)', () => {
+  const parse = (tree: unknown) =>
+    parseTokenFiles([{ fileName: 'A.Value.json', content: JSON.stringify(tree) }])
+  const text = (extra: object) => ({
+    $type: 'typography',
+    $value: {
+      fontFamily: 'Inter',
+      fontSize: { value: 16, unit: 'px' },
+      fontWeight: 400,
+      letterSpacing: { value: 0, unit: 'px' },
+      lineHeight: 1.5,
+      ...extra,
+    },
+  })
+
+  it('keeps them in the model and the source, with one warning per token naming them', () => {
+    const files = [
+      {
+        fileName: 'A.Value.json',
+        content: JSON.stringify({
+          typography: { base: text({ fontStyle: 'italic', textTransform: 'uppercase' }) },
+        }),
+      },
+    ]
+    const { model, diagnostics } = parseTokenFiles(files)
+    expect(diagnostics).toEqual([
+      {
+        severity: 'warning',
+        code: 'extra-property',
+        message:
+          'Token "typography.base" (typography): DTA keeps "fontStyle", "textTransform" but no output uses them.',
+        path: ['typography', 'base'],
+        file: 'A.Value.json',
+      },
+    ])
+    const value = model.collections[0].tokens[0].values.Value as unknown as Record<string, unknown>
+    expect([value.fontStyle, value.textTransform]).toEqual(['italic', 'uppercase'])
+    expect(serializeTokenFiles(model)[0].content).toContain('"textTransform": "uppercase"')
+  })
+
+  it('warns once per token across modes, naming every extra property of any mode (file of the first mode)', () => {
+    const { diagnostics } = parseTokenFiles([
+      {
+        fileName: 'Text.Light.json',
+        content: JSON.stringify({ base: text({ fontStyle: 'italic' }), plain: text({}) }),
+      },
+      {
+        fileName: 'Text.Dark.json',
+        content: JSON.stringify({
+          base: text({ fontStyle: 'normal', textTransform: 'uppercase' }),
+          plain: text({}),
+        }),
+      },
+    ])
+    expect(diagnostics.map((d) => [d.code, d.message, d.file])).toEqual([
+      [
+        'extra-property',
+        'Token "base" (typography): DTA keeps "fontStyle", "textTransform" but no output uses them.',
+        'Text.Dark.json',
+      ],
+    ])
+  })
+
+  it('still rejects a bad known property, and stays strict for other composites', () => {
+    const { model, diagnostics } = parse({
+      bad: text({ fontSize: 'big', textTransform: 'uppercase' }),
+      line: {
+        $type: 'border',
+        $value: { color: '#000000', width: { value: 1, unit: 'px' }, style: 'solid', radius: 2 },
+      },
+    })
+    expect(model.collections[0]?.tokens ?? []).toEqual([])
+    expect(diagnostics.map((d) => [d.code, d.message])).toEqual([
+      [
+        'invalid-value',
+        'Token "bad" (typography): the $value fontSize must be an object { value, unit } with unit px or rem.',
+      ],
+      ['invalid-value', 'Token "line" (border): the $value has an unknown property "radius".'],
+    ])
+  })
+
+  it('resolves aliases in them without a type check', async () => {
+    const { resolve } = await import('./index.js')
+    const { model } = parse({
+      upper: { $type: 'string', $value: 'uppercase' },
+      four: { $type: 'number', $value: 4 },
+      text: text({ textTransform: '{upper}', fontStyle: '{four}' }),
+      lost: text({ textTransform: '{nope}' }),
+    })
+    const resolved = resolve(model, ['text'])
+    expect(resolved.ok && resolved.value).toMatchObject({
+      textTransform: 'uppercase',
+      fontStyle: 4,
+    })
+    const lost = resolve(model, ['lost'])
+    expect(lost.ok ? 'ok' : lost.diagnostics[0].code).toBe('dangling-alias')
+  })
+})

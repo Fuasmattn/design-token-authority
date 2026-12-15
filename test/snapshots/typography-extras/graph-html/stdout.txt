@@ -1,0 +1,10 @@
+T   ⮕  dta graph 
+|
+o  Graph built
+|
+|  Tokens: 7 | Aliases: 0 (0%) | Max depth: 0 | Issues: 0
+|
+*  HTML visualization written to graph.html
+|
+—  Opening visualization in browser...
+

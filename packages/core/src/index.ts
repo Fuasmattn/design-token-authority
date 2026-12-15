@@ -48,6 +48,7 @@ export { isRefObject, nestedReferences, partOf, referenceOf, referencesIn } from
 export type { NestedReference, Reference } from './references.js'
 export {
   colorHex,
+  extraProperties,
   FONT_WEIGHT_KEYWORDS,
   formatColor,
   formatValue,

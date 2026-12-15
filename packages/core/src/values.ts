@@ -166,14 +166,27 @@ export function valueProblem(type: TokenType, value: unknown): string | null {
       }
       return null
     case 'typography':
-      return compositeProblem(value, {
-        fontFamily: 'fontFamily',
-        fontSize: 'dimension',
-        fontWeight: 'fontWeight',
-        letterSpacing: 'dimension',
-        lineHeight: 'number',
-      })
+      // Properties beyond the five are kept unchecked; see extraProperties.
+      return compositeProblem(value, TYPOGRAPHY_PARTS, [], true)
   }
+}
+
+const TYPOGRAPHY_PARTS: Record<string, TokenType> = {
+  fontFamily: 'fontFamily',
+  fontSize: 'dimension',
+  fontWeight: 'fontWeight',
+  letterSpacing: 'dimension',
+  lineHeight: 'number',
+}
+
+/**
+ * Properties of a value that its type does not name but DTA keeps (with an `extra-property`
+ * warning): those of a `typography` object beyond the five of DTCG 2025.10, such as `fontStyle`
+ * or `textTransform`, which other tools write. No output uses them; comparisons do.
+ */
+export function extraProperties(type: TokenType, value: unknown): string[] {
+  if (type !== 'typography' || !isObject(value) || isRefObject(value)) return []
+  return Object.keys(value).filter((key) => !(key in TYPOGRAPHY_PARTS))
 }
 
 function colorProblem(value: unknown): string | null {
@@ -220,13 +233,7 @@ const PART_TYPES: Partial<Record<TokenType, Record<string, TokenType>>> = {
   border: { color: 'color', width: 'dimension', style: 'strokeStyle' },
   transition: { duration: 'duration', delay: 'duration', timingFunction: 'cubicBezier' },
   gradient: { color: 'color', position: 'number' },
-  typography: {
-    fontFamily: 'fontFamily',
-    fontSize: 'dimension',
-    fontWeight: 'fontWeight',
-    letterSpacing: 'dimension',
-    lineHeight: 'number',
-  },
+  typography: TYPOGRAPHY_PARTS,
 }
 
 /**
@@ -321,11 +328,15 @@ function shadowProblem(value: unknown): string | null {
   return inset === undefined || typeof inset === 'boolean' ? null : 'inset must be true or false'
 }
 
-/** An object with exactly these sub-values (plus `optional` keys), each a value or an alias. */
+/**
+ * An object with exactly these sub-values (plus `optional` keys), each a value or an alias. With
+ * `extra`, other keys are allowed too, unchecked.
+ */
 function compositeProblem(
   value: unknown,
   parts: Record<string, TokenType>,
   optional: string[] = [],
+  extra = false,
 ): string | null {
   if (!isObject(value)) return `must be an object with ${Object.keys(parts).join(', ')}`
   for (const [key, type] of Object.entries(parts)) {
@@ -333,6 +344,7 @@ function compositeProblem(
     const problem = valueProblem(type, value[key])
     if (problem) return `${key} ${problem}`
   }
+  if (extra) return null
   for (const key of Object.keys(value))
     if (!(key in parts) && !optional.includes(key)) return `has an unknown property "${key}"`
   return null
@@ -397,7 +409,11 @@ export function formatValue(value: TokenValue): string {
       .join(' ')
   if ('position' in v) return `${sub('color')} ${trim(Number(v.position) * 100)}%`
   if ('fontFamily' in v && 'fontSize' in v)
-    return `${sub('fontWeight')} ${sub('fontSize')}/${sub('lineHeight')} ${sub('fontFamily')}, letter-spacing ${sub('letterSpacing')}`
+    return [
+      `${sub('fontWeight')} ${sub('fontSize')}/${sub('lineHeight')} ${sub('fontFamily')}`,
+      `letter-spacing ${sub('letterSpacing')}`,
+      ...extraProperties('typography', v).map((key) => `${key} ${sub(key)}`),
+    ].join(', ')
   if ('width' in v && 'style' in v) return `${sub('width')} ${sub('style')} ${sub('color')}`
   if ('timingFunction' in v) return `${sub('duration')} ${sub('timingFunction')} ${sub('delay')}`
   if ('dashArray' in v)

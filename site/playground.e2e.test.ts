@@ -65,9 +65,10 @@ const BUDGET = {
   firstLoad: 25_000,
   /**
    * `@dta/core`, `@dta/figma`, `@dta/lint`, zod: idle after the first render, or on input.
-   * DTCG 2025.10 support (TICKET-132–136) took it to 46.5 KB (2026-10-21).
+   * DTCG 2025.10 support (TICKET-132–136) took it to 46.5 KB (2026-10-21); Terrazzo interop
+   * (TICKET-186, TICKET-187) to 50.1 KB (2026-12-15).
    */
-  analysis: 50_000,
+  analysis: 55_000,
   /** The Graph tab (graph-engine). */
   graph: 10_000,
   /**
